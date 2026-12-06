@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi Matematik: Kuasai Operasi Asas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+        .card-glass {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border: 4px solid #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <!-- Latar Belakang Hiasan -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-20">
+        <div class="absolute top-10 left-10 text-6xl font-display text-blue-600 animate-float">+</div>
+        <div class="absolute top-1/4 right-16 text-7xl font-display text-purple-600 animate-float" style="animation-delay: 0.5s;">×</div>
+        <div class="absolute bottom-20 left-1/4 text-6xl font-display text-emerald-600 animate-float" style="animation-delay: 1s;">÷</div>
+        <div class="absolute bottom-1/3 right-1/3 text-7xl font-display text-rose-600 animate-float" style="animation-delay: 1.5s;">−</div>
+    </div>
+
+    <!-- Bekas Utama Permainan -->
+    <div class="relative z-10 w-full max-w-2xl">
+        
+        <!-- Pengepala & Kawalan Bunyi -->
+        <div class="flex justify-between items-center mb-4 px-2">
+            <div class="flex items-center gap-2 bg-white/80 px-4 py-2 rounded-full shadow-sm">
+                <span class="text-2xl">🎓</span>
+                <span class="font-display font-bold text-slate-700 text-sm sm:text-base">Kelas Cikgu Matematik</span>
+            </div>
+            <button id="soundToggle" onclick="toggleSound()" class="bg-white/90 hover:bg-white p-3 rounded-full shadow-md text-slate-700 transition transform hover:scale-105" title="Tukar Bunyi">
+                <span id="soundIcon" class="text-xl">🔊</span>
+            </button>
+        </div>
+
+        <!-- SKRIN 1: MENU UTAMA -->
+        <div id="menuScreen" class="card-glass rounded-3xl p-6 sm:p-10 text-center">
+            <div class="inline-block bg-amber-100 text-amber-800 font-bold px-4 py-1 rounded-full text-sm mb-3 border border-amber-300">
+                🌟 Jom Latih Minda!
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-bold text-slate-800 mb-2 tracking-tight">
+                Misi <span class="text-blue-600">Matematik</span>
+            </h1>
+            <p class="text-slate-600 mb-8 text-base sm:text-lg">Pilih operasi asas yang kamu ingin kuasai hari ini!</p>
+
+            <!-- Pilihan Tahap Kesukaran -->
+            <div class="mb-8">
+                <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah 1: Pilih Tahap</p>
+                <div class="grid grid-cols-3 gap-2 sm:gap-4 max-w-md mx-auto">
+                    <button onclick="setDifficulty('mudah')" id="diff-mudah" class="diff-btn btn-3d py-3 px-2 rounded-2xl font-display font-bold text-sm sm:text-base bg-emerald-500 text-white border-2 border-emerald-600">
+                        🌱 Mudah
+                    </button>
+                    <button onclick="setDifficulty('sederhana')" id="diff-sederhana" class="diff-btn btn-3d py-3 px-2 rounded-2xl font-display font-bold text-sm sm:text-base bg-slate-200 text-slate-700 border-2 border-slate-300">
+                        🌿 Sederhana
+                    </button>
+                    <button onclick="setDifficulty('mencabar')" id="diff-mencabar" class="diff-btn btn-3d py-3 px-2 rounded-2xl font-display font-bold text-sm sm:text-base bg-slate-200 text-slate-700 border-2 border-slate-300">
+                        🔥 Mencabar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pilihan Operasi -->
+            <div>
+                <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">Langkah 2: Pilih Operasi & Mula</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <button onclick="startGame('tambah')" class="btn-3d bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-1">
+                        <span class="text-4xl font-display">+</span>
+                        <span class="font-bold text-lg">Tambah</span>
+                    </button>
+                    <button onclick="startGame('tolak')" class="btn-3d bg-rose-500 hover:bg-rose-600 text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-1">
+                        <span class="text-4xl font-display">−</span>
+                        <span class="font-bold text-lg">Tolak</span>
+                    </button>
+                    <button onclick="startGame('darab')" class="btn-3d bg-purple-500 hover:bg-purple-600 text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-1">
+                        <span class="text-4xl font-display">×</span>
+                        <span class="font-bold text-lg">Darab</span>
+                    </button>
+                    <button onclick="startGame('bahagi')" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-1">
+                        <span class="text-4xl font-display">÷</span>
+                        <span class="font-bold text-lg">Bahagi</span>
+                    </button>
+                    <button onclick="startGame('campur')" class="btn-3d col-span-2 bg-gradient-to-r from-indigo-500 to-teal-500 hover:from-indigo-600 hover:to-teal-600 text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-1">
+                        <span class="text-3xl font-display">+ − × ÷</span>
+                        <span class="font-bold text-lg">Cabaran Campuran</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SKRIN 2: PERMAINAN AKTIF -->
+        <div id="gameScreen" class="hidden card-glass rounded-3xl p-6 sm:p-8">
+            <!-- Bar Status Atas -->
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-6 pb-4 border-b-2 border-slate-100">
+                <button onclick="returnToMenu()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 px-4 rounded-xl text-sm transition">
+                    ⬅ Menu
+                </button>
+                
+                <div class="flex items-center gap-4">
+                    <!-- Nyawa -->
+                    <div id="livesDisplay" class="flex gap-1 text-xl" title="Nyawa">
+                        ❤️❤️❤️
+                    </div>
+                    <!-- Skor -->
+                    <div class="bg-amber-100 border-2 border-amber-300 px-4 py-1.5 rounded-xl flex items-center gap-2">
+                        <span class="text-lg">⭐</span>
+                        <span id="scoreDisplay" class="font-display font-bold text-amber-800 text-xl">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Masa -->
+            <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden mb-6 p-0.5">
+                <div id="timerBar" class="bg-emerald-500 h-full rounded-full transition-all duration-100" style="width: 100%;"></div>
+            </div>
+
+            <!-- Kawasan Soalan & Petunjuk Cikgu -->
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-bold mb-2">
+                    <span id="modeBadge">Operasi Tambah</span> • <span id="streakBadge">Kombo: 0 🔥</span>
+                </div>
+                
+                <!-- Paparan Soalan Besar -->
+                <div id="questionBox" class="bg-slate-50 border-4 border-slate-200 rounded-3xl py-8 px-4 my-2 shadow-inner">
+                    <div id="questionText" class="font-display text-5xl sm:text-7xl font-bold text-slate-800 tracking-wider">
+                        12 + 8 = ?
+                    </div>
+                </div>
+
+                <!-- Bantuan Visual / Petunjuk Cikgu (Muncul jika salah atau diminta) -->
+                <div id="teacherHintBox" class="hidden mt-3 bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-3 text-left flex items-start gap-3 animate-pop">
+                    <span class="text-3xl">👩‍🏫</span>
+                    <div>
+                        <p class="font-bold text-yellow-900 text-sm">Tip Cikgu:</p>
+                        <p id="teacherHintText" class="text-yellow-800 text-sm"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pilihan Jawapan (4 Butang) -->
+            <div id="optionsGrid" class="grid grid-cols-2 gap-3 sm:gap-4 mb-4">
+                <!-- Dijana oleh JS -->
+            </div>
+
+            <!-- Butang Bantuan -->
+            <div class="text-center mt-4">
+                <button onclick="showHint()" id="hintBtn" class="text-sm font-bold text-blue-600 hover:text-blue-800 underline decoration-2 underline-offset-4">
+                    💡 Perlukan bantuan Cikgu?
+                </button>
+            </div>
+        </div>
+
+        <!-- SKRIN 3: TAMAT PERMAINAN / KEPUTUSAN -->
+        <div id="resultScreen" class="hidden card-glass rounded-3xl p-6 sm:p-10 text-center">
+            <div id="resultEmoji" class="text-7xl mb-4 animate-bounce">🏆</div>
+            <h2 id="resultTitle" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Tahniah!</h2>
+            <p id="resultMessage" class="text-slate-600 mb-6">Kamu telah berjaya menyelesaikan latihan ini dengan cemerlang!</p>
+
+            <!-- Kad Statistik -->
+            <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 mb-8">
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase">Markah Akhir</p>
+                    <p id="finalScore" class="font-display text-2xl sm:text-3xl font-bold text-amber-500">0</p>
+                </div>
+                <div class="border-x-2 border-slate-200">
+                    <p class="text-xs font-bold text-slate-400 uppercase">Jawapan Betul</p>
+                    <p id="finalCorrect" class="font-display text-2xl sm:text-3xl font-bold text-emerald-500">0</p>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase">Kombo Terbaik</p>
+                    <p id="finalStreak" class="font-display text-2xl sm:text-3xl font-bold text-blue-500">0</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="restartCurrentMode()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg py-3 px-8 rounded-2xl">
+                    🔄 Main Semula
+                </button>
+                <button onclick="returnToMenu()" class="btn-3d bg-blue-500 hover:bg-blue-600 text-white font-display font-bold text-lg py-3 px-8 rounded-2xl">
+                    🏠 Pilih Operasi Lain
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- KEADAAN PERMAINAN (GAME STATE) ---
+        let currentDifficulty = 'mudah';
+        let currentOperation = 'tambah';
+        let score = 0;
+        let lives = 3;
+        let streak = 0;
+        let maxStreak = 0;
+        let correctCount = 0;
+        let currentAnswer = 0;
+        let currentHint = "";
+        let timerInterval = null;
+        let timeLeft = 100;
+        let isAnswering = false;
+        let soundEnabled = true;
+
+        // --- SISTEM BUNYI (TONE.JS) ---
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["G3", "F#3"], "8n", now);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("C4", "32n", now);
+                } else if (type === 'gameover') {
+                    synth.triggerAttackRelease(["C4", "B3", "A3", "G3"], "8n", now);
+                }
+            } catch (e) {
+                console.log("Audio belum sedia");
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        // --- KAWALAN ANTARAMUKA (UI) ---
+        function setDifficulty(level) {
+            playSound('click');
+            currentDifficulty = level;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'text-white', 'border-emerald-600', 'border-amber-600', 'border-rose-600');
+                btn.classList.add('bg-slate-200', 'text-slate-700', 'border-slate-300');
+            });
+
+            const activeBtn = document.getElementById(`diff-${level}`);
+            activeBtn.classList.remove('bg-slate-200', 'text-slate-700', 'border-slate-300');
+            
+            if (level === 'mudah') {
+                activeBtn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+            } else if (level === 'sederhana') {
+                activeBtn.classList.add('bg-amber-500', 'text-white', 'border-amber-600');
+            } else {
+                activeBtn.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+            }
+        }
+
+        function showScreen(screenId) {
+            ['menuScreen', 'gameScreen', 'resultScreen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function returnToMenu() {
+            playSound('click');
+            clearInterval(timerInterval);
+            showScreen('menuScreen');
+        }
+
+        function restartCurrentMode() {
+            startGame(currentOperation);
+        }
+
+        // --- LOGIK PERMAINAN UTAMA ---
+        function startGame(operation) {
+            playSound('click');
+            currentOperation = operation;
+            score = 0;
+            lives = 3;
+            streak = 0;
+            maxStreak = 0;
+            correctCount = 0;
+
+            const modeNames = {
+                'tambah': 'Operasi Tambah (+)',
+                'tolak': 'Operasi Tolak (−)',
+                'darab': 'Operasi Darab (×)',
+                'bahagi': 'Operasi Bahagi (÷)',
+                'campur': 'Cabaran Campuran'
+            };
+            document.getElementById('modeBadge').textContent = modeNames[operation];
+            
+            updateHUD();
+            showScreen('gameScreen');
+            nextQuestion();
+        }
+
+        function updateHUD() {
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('streakBadge').textContent = `Kombo: ${streak} 🔥`;
+            
+            let hearts = '';
+            for (let i = 0; i < 3; i++) {
+                hearts += i < lives ? '❤️' : '🖤';
+            }
+            document.getElementById('livesDisplay').textContent = hearts;
+        }
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // --- PENJANA SOALAN & TIP CIKGU ---
+        function generateQuestion() {
+            let op = currentOperation;
+            if (op === 'campur') {
+                const ops = ['tambah', 'tolak', 'darab', 'bahagi'];
+                op = ops[Math.floor(Math.random() * ops.length)];
+            }
+
+            let num1, num2, symbol;
+
+            if (op === 'tambah') {
+                symbol = '+';
+                if (currentDifficulty === 'mudah') {
+                    num1 = getRandomInt(1, 15);
+                    num2 = getRandomInt(1, 15);
+                } else if (currentDifficulty === 'sederhana') {
+                    num1 = getRandomInt(10, 50);
+                    num2 = getRandomInt(10, 49);
+                } else {
+                    num1 = getRandomInt(25, 150);
+                    num2 = getRandomInt(25, 150);
+                }
+                currentAnswer = num1 + num2;
+                currentHint = `Mulakan dengan nombor besar (${Math.max(num1, num2)}) dan kira ke hadapan sebanyak ${Math.min(num1, num2)} langkah.`;
+            } 
+            else if (op === 'tolak') {
+                symbol = '−';
+                if (currentDifficulty === 'mudah') {
+                    num2 = getRandomInt(1, 10);
+                    num1 = num2 + getRandomInt(1, 15);
+                } else if (currentDifficulty === 'sederhana') {
+                    num2 = getRandomInt(10, 40);
+                    num1 = num2 + getRandomInt(5, 50);
+                } else {
+                    num2 = getRandomInt(20, 99);
+                    num1 = num2 + getRandomInt(15, 120);
+                }
+                currentAnswer = num1 - num2;
+                currentHint = `Bayangkan kamu ada ${num1} biji gula-gula dan berikan ${num2} kepada kawan. Berapa baki yang tinggal?`;
+            } 
+            else if (op === 'darab') {
+                symbol = '×';
+                if (currentDifficulty === 'mudah') {
+                    num1 = getRandomInt(1, 5);
+                    num2 = getRandomInt(1, 10);
+                } else if (currentDifficulty === 'sederhana') {
+                    num1 = getRandomInt(3, 9);
+                    num2 = getRandomInt(3, 12);
+                } else {
+                    num1 = getRandomInt(6, 15);
+                    num2 = getRandomInt(6, 12);
+                }
+                currentAnswer = num1 * num2;
+                currentHint = `Darab ialah tambah berulang! Tambah nombor ${num2} sebanyak ${num1} kali.`;
+            } 
+            else if (op === 'bahagi') {
+                symbol = '÷';
+                let divisor, quotient;
+                if (currentDifficulty === 'mudah') {
+                    divisor = getRandomInt(2, 5);
+                    quotient = getRandomInt(1, 10);
+                } else if (currentDifficulty === 'sederhana') {
+                    divisor = getRandomInt(3, 9);
+                    quotient = getRandomInt(2, 12);
+                } else {
+                    divisor = getRandomInt(4, 12);
+                    quotient = getRandomInt(5, 15);
+                }
+                num1 = divisor * quotient;
+                num2 = divisor;
+                currentAnswer = quotient;
+                currentHint = `Fikirkan sifir ${num2}: ${num2} darab berapa akan menghasilkan ${num1}?`;
+            }
+
+            document.getElementById('questionText').textContent = `${num1} ${symbol} ${num2} = ?`;
+            document.getElementById('teacherHintBox').classList.add('hidden');
+            document.getElementById('hintBtn').classList.remove('hidden');
+
+            generateOptions(currentAnswer);
+        }
+
+        function generateOptions(correct) {
+            const options = new Set([correct]);
+            while (options.size < 4) {
+                let offset = getRandomInt(-10, 10);
+                if (offset === 0) offset = 1;
+                let wrong = correct + offset;
+                if (wrong >= 0) {
+                    options.add(wrong);
+                }
+            }
+
+            const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+
+            const colors = [
+                'bg-white hover:bg-blue-50 border-blue-200 text-blue-900',
+                'bg-white hover:bg-purple-50 border-purple-200 text-purple-900',
+                'bg-white hover:bg-emerald-50 border-emerald-200 text-emerald-900',
+                'bg-white hover:bg-amber-50 border-amber-200 text-amber-900'
+            ];
+
+            shuffled.forEach((val, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `btn-3d ${colors[idx]} border-4 rounded-2xl py-5 px-4 font-display text-3xl sm:text-4xl font-bold transition transform hover:scale-[1.02]`;
+                btn.textContent = val;
+                btn.onclick = () => checkAnswer(val, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function showHint() {
+            playSound('click');
+            document.getElementById('teacherHintText').textContent = currentHint;
+            document.getElementById('teacherHintBox').classList.remove('hidden');
+            document.getElementById('hintBtn').classList.add('hidden');
+        }
+
+        // --- PEMERIKSAAN JAWAPAN & PEMASA ---
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 100;
+            const timerBar = document.getElementById('timerBar');
+            timerBar.style.width = '100%';
+            timerBar.className = 'bg-emerald-500 h-full rounded-full transition-all duration-100';
+
+            // Kelajuan masa bergantung pada tahap
+            const speed = currentDifficulty === 'mudah' ? 0.6 : (currentDifficulty === 'sederhana' ? 0.9 : 1.3);
+
+            timerInterval = setInterval(() => {
+                if (isAnswering) return;
+                timeLeft -= speed;
+                timerBar.style.width = `${Math.max(0, timeLeft)}%`;
+
+                if (timeLeft < 30) {
+                    timerBar.className = 'bg-rose-500 h-full rounded-full transition-all duration-100';
+                } else if (timeLeft < 60) {
+                    timerBar.className = 'bg-amber-500 h-full rounded-full transition-all duration-100';
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 100);
+        }
+
+        function handleTimeout() {
+            isAnswering = true;
+            playSound('wrong');
+            lives--;
+            streak = 0;
+            updateHUD();
+
+            const qBox = document.getElementById('questionBox');
+            qBox.classList.add('animate-shake', 'border-rose-400', 'bg-rose-50');
+            
+            // Tunjuk jawapan betul
+            highlightCorrectButton();
+
+            setTimeout(() => {
+                qBox.classList.remove('animate-shake', 'border-rose-400', 'bg-rose-50');
+                if (lives <= 0) {
+                    endGame();
+                } else {
+                    nextQuestion();
+                }
+            }, 1400);
+        }
+
+        function checkAnswer(selected, btnElement) {
+            if (isAnswering) return;
+            isAnswering = true;
+            clearInterval(timerInterval);
+
+            const qBox = document.getElementById('questionBox');
+
+            if (selected === currentAnswer) {
+                // Betul!
+                playSound('correct');
+                btnElement.className = 'btn-3d bg-emerald-500 border-4 border-emerald-600 text-white rounded-2xl py-5 px-4 font-display text-3xl sm:text-4xl font-bold scale-105';
+                qBox.classList.add('border-emerald-400', 'bg-emerald-50');
+
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+                correctCount++;
+                
+                // Kira markah + bonus kombo
+                const points = 10 + (streak > 1 ? streak * 2 : 0);
+                score += points;
+                updateHUD();
+
+                setTimeout(() => {
+                    qBox.classList.remove('border-emerald-400', 'bg-emerald-50');
+                    nextQuestion();
+                }, 800);
+            } else {
+                // Salah!
+                playSound('wrong');
+                btnElement.className = 'btn-3d bg-rose-500 border-4 border-rose-600 text-white rounded-2xl py-5 px-4 font-display text-3xl sm:text-4xl font-bold';
+                qBox.classList.add('animate-shake', 'border-rose-400', 'bg-rose-50');
+                
+                highlightCorrectButton();
+                showHint(); // Auto-tunjuk tip cikgu supaya pelajar belajar dari kesilapan
+
+                lives--;
+                streak = 0;
+                updateHUD();
+
+                setTimeout(() => {
+                    qBox.classList.remove('animate-shake', 'border-rose-400', 'bg-rose-50');
+                    if (lives <= 0) {
+                        endGame();
+                    } else {
+                        nextQuestion();
+                    }
+                }, 1800);
+            }
+        }
+
+        function highlightCorrectButton() {
+            const buttons = document.getElementById('optionsGrid').querySelectorAll('button');
+            buttons.forEach(b => {
+                if (parseInt(b.textContent) === currentAnswer) {
+                    b.className = 'btn-3d bg-emerald-500 border-4 border-emerald-600 text-white rounded-2xl py-5 px-4 font-display text-3xl sm:text-4xl font-bold';
+                }
+            });
+        }
+
+        function nextQuestion() {
+            isAnswering = false;
+            generateQuestion();
+            startTimer();
+        }
+
+        function endGame() {
+            playSound('gameover');
+            clearInterval(timerInterval);
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalCorrect').textContent = correctCount;
+            document.getElementById('finalStreak').textContent = maxStreak;
+
+            const title = document.getElementById('resultTitle');
+            const msg = document.getElementById('resultMessage');
+            const emoji = document.getElementById('resultEmoji');
+
+            if (correctCount >= 15) {
+                emoji.textContent = '👑';
+                title.textContent = 'Pakar Matematik!';
+                msg.textContent = 'Luar biasa! Cikgu sangat bangga dengan kepantasan dan ketepatan kamu!';
+            } else if (correctCount >= 7) {
+                emoji.textContent = '🌟';
+                title.textContent = 'Usaha Yang Bagus!';
+                msg.textContent = 'Kamu semakin mahir! Teruskan berlatih untuk pecahkan rekod markah kamu.';
+            } else {
+                emoji.textContent = '💪';
+                title.textContent = 'Jangan Putus Asa!';
+                msg.textContent = 'Latihan menjadikan kita sempurna. Cuba lagi dan gunakan Tip Cikgu jika perlu!';
+            }
+
+            showScreen('resultScreen');
+        }
+    </script>
+</body>
+</html>
